@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)", 
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                }
+            }
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(0, 0%, 100%);
+            --foreground: hsl(0, 0%, 20%);
+            --card: hsl(0, 0%, 100%);
+            --card-foreground: hsl(0, 0%, 20%);
+            --popover: hsl(0, 0%, 100%);
+            --popover-foreground: hsl(0, 0%, 20%);
+            --primary: hsl(210, 100%, 50%);
+            --primary-foreground: hsl(0, 0%, 100%);
+            --secondary: hsl(0, 0%, 95%);
+            --secondary-foreground: hsl(0, 0%, 20%);
+            --muted: hsl(0, 0%, 95%);
+            --muted-foreground: hsl(0, 0%, 45%);
+            --accent: hsl(210, 100%, 50%);
+            --accent-foreground: hsl(0, 0%, 100%);
+            --destructive: hsl(0, 84%, 60%);
+            --destructive-foreground: hsl(0, 0%, 100%);
+            --border: hsl(0, 0%, 90%);
+            --input: hsl(0, 0%, 100%);
+            --ring: hsl(210, 100%, 50%);
+            --radius: 6px;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+        }
+        
+        .converter-link {
+            transition: color 0.2s ease;
+        }
+        
+        .converter-link:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground">
+    <!-- Header -->
+    <header class="border-b border-border">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center gap-3">
+                <!-- Calculator icon from stock photo placeholder -->
+                <img src="https://images.unsplash.com/photo-1611224923853-80b023f02d71?ixlib=rb-4.0.3&auto=format&fit=crop&w=60&h=60" alt="Calculator" class="w-12 h-12 object-cover rounded">
+                <h1 class="text-2xl font-bold text-foreground">Unit Converter</h1>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Express Version Section -->
+        <section class="mb-12">
+            <h2 class="text-xl font-bold mb-6 text-foreground">Unit Converter Express Version</h2>
+            
+            <!-- Quick Categories -->
+            <div class="flex flex-wrap gap-4 mb-6">
+                <button class="px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors" onclick="setConverterType('length')">Length</button>
+                <button class="px-4 py-2 bg-secondary text-secondary-foreground rounded hover:bg-secondary/80 transition-colors" onclick="setConverterType('temperature')">Temperature</button>
+                <button class="px-4 py-2 bg-secondary text-secondary-foreground rounded hover:bg-secondary/80 transition-colors" onclick="setConverterType('area')">Area</button>
+                <button class="px-4 py-2 bg-secondary text-secondary-foreground rounded hover:bg-secondary/80 transition-colors" onclick="setConverterType('volume')">Volume</button>
+                <button class="px-4 py-2 bg-secondary text-secondary-foreground rounded hover:bg-secondary/80 transition-colors" onclick="setConverterType('weight')">Weight</button>
+                <button class="px-4 py-2 bg-secondary text-secondary-foreground rounded hover:bg-secondary/80 transition-colors" onclick="setConverterType('time')">Time</button>
+            </div>
+
+            <!-- Converter Interface -->
+            <div class="border border-border rounded-lg p-6 bg-card">
+                <div class="grid md:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">From:</label>
+                        <select id="fromUnit" class="w-full p-3 border border-border rounded focus:ring-2 focus:ring-ring focus:border-transparent">
+                            <option value="meter">Meter</option>
+                            <option value="kilometer">Kilometer</option>
+                            <option value="centimeter">Centimeter</option>
+                            <option value="millimeter">Millimeter</option>
+                            <option value="micrometer">Micrometer</option>
+                            <option value="nanometer">Nanometer</option>
+                            <option value="mile">Mile</option>
+                            <option value="yard">Yard</option>
+                            <option value="foot">Foot</option>
+                            <option value="inch">Inch</option>
+                            <option value="lightyear">Light Year</option>
+                        </select>
+                        <input type="number" id="fromValue" class="w-full p-3 border border-border rounded mt-2 focus:ring-2 focus:ring-ring focus:border-transparent" placeholder="Enter value" value="1">
+                    </div>
+                    
+                    <div class="flex justify-center">
+                        <button onclick="swapUnits()" class="p-2 bg-accent text-accent-foreground rounded hover:bg-accent/90 transition-colors">
+                            ⇄
+                        </button>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">To:</label>
+                        <select id="toUnit" class="w-full p-3 border border-border rounded focus:ring-2 focus:ring-ring focus:border-transparent">
+                            <option value="meter">Meter</option>
+                            <option value="kilometer">Kilometer</option>
+                            <option value="centimeter">Centimeter</option>
+                            <option value="millimeter">Millimeter</option>
+                            <option value="micrometer">Micrometer</option>
+                            <option value="nanometer">Nanometer</option>
+                            <option value="mile">Mile</option>
+                            <option value="yard">Yard</option>
+                            <option value="foot" selected>Foot</option>
+                            <option value="inch">Inch</option>
+                            <option value="lightyear">Light Year</option>
+                        </select>
+                        <input type="number" id="toValue" class="w-full p-3 border border-border rounded mt-2 bg-muted" placeholder="Result" readonly>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Section -->
+        <section class="mb-12">
+            <h3 class="text-lg font-bold mb-4">Find the Units to Convert</h3>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">From Unit:</label>
+                    <input type="text" id="searchFrom" class="w-full p-3 border border-border rounded focus:ring-2 focus:ring-ring focus:border-transparent" placeholder="Search units...">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">To Unit:</label>
+                    <input type="text" id="searchTo" class="w-full p-3 border border-border rounded focus:ring-2 focus:ring-ring focus:border-transparent" placeholder="Search units...">
+                </div>
+            </div>
+        </section>
+
+        <!-- Common Conversions -->
+        <section class="mb-12">
+            <h3 class="text-lg font-bold mb-6">Common Conversions</h3>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="space-y-2">
+                    <a href="#" class="converter-link block text-primary hover:underline">cm to inches</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">kg to lbs</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">Celsius to Fahrenheit</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">mm to inches</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">meters to feet</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">km to miles</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">cm to feet</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">grams to ounces</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">inches to feet</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">liters to gallons</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">pounds to ounces</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">mph to kph</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">acres to square feet</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">radians to degrees</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">hp to kw</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">meters to yards</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">mL to cups</a>
+                </div>
+                <div class="space-y-2">
+                    <a href="#" class="converter-link block text-primary hover:underline">inches to cm</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">lbs to kg</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">Fahrenheit to Celsius</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">inches to mm</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">feet to meters</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">miles to km</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">feet to cm</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">ounces to grams</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">feet to inches</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">gallons to liters</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">ounces to pounds</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">kph to mph</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">square feet to acres</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">degrees to radians</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">kw to hp</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">yards to meters</a>
+                    <a href="#" class="converter-link block text-primary hover:underline">cups to mL</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Full Converter List -->
+        <section class="mb-12">
+            <h3 class="text-xl font-bold mb-6">Unit Converters — Full Versions</h3>
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Common Converters Column -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-foreground">Common Converters</h4>
+                    <div class="space-y-2 mb-6">
+                        <a href="#" class="converter-link block text-primary hover:underline">Length Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Weight and Mass Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Volume Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Temperature Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Area Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Pressure Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Energy Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Volume - Dry Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Currency Converter</a>
+                    </div>
+
+                    <h4 class="text-lg font-semibold mb-4 text-foreground">Engineering Converters</h4>
+                    <div class="space-y-2 mb-6">
+                        <a href="#" class="converter-link block text-primary hover:underline">Velocity - Angular Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Acceleration Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Acceleration - Angular Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Density Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Specific Volume Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Moment of Inertia Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Moment of Force Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Torque Converter</a>
+                    </div>
+
+                    <h4 class="text-lg font-semibold mb-4 text-foreground">Heat Converters</h4>
+                    <div class="space-y-2 mb-6">
+                        <a href="#" class="converter-link block text-primary hover:underline">Fuel Efficiency - Mass Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Fuel Efficiency - Volume Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Temperature Interval Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Thermal Expansion Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Thermal Resistance Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Thermal Conductivity Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Specific Heat Capacity Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Heat Density Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Heat Flux Density Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Heat Transfer Coefficient Converter</a>
+                    </div>
+
+                    <h4 class="text-lg font-semibold mb-4 text-foreground">Fluids Converters</h4>
+                    <div class="space-y-2">
+                        <a href="#" class="converter-link block text-primary hover:underline">Flow Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Flow - Mass Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Flow - Molar Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Mass Flux Density Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Concentration - Molar Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Concentration - Solution Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Viscosity - Dynamic Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Viscosity - Kinematic Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Surface Tension Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Permeability Converter</a>
+                    </div>
+                </div>
+
+                <!-- Other Converters Column -->
+                <div>
+                    <div class="space-y-2 mb-6">
+                        <a href="#" class="converter-link block text-primary hover:underline">Case Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Power Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Force Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Time Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Speed Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Angle Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Fuel Consumption Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Numbers Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Data Storage Converter</a>
+                    </div>
+
+                    <h4 class="text-lg font-semibold mb-4 text-foreground">Light Converters</h4>
+                    <div class="space-y-2 mb-6">
+                        <a href="#" class="converter-link block text-primary hover:underline">Luminance Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Luminous Intensity Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Illumination Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Digital Image Resolution Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Frequency Wavelength Converter</a>
+                    </div>
+
+                    <h4 class="text-lg font-semibold mb-4 text-foreground">Electricity Converters</h4>
+                    <div class="space-y-2 mb-6">
+                        <a href="#" class="converter-link block text-primary hover:underline">Charge Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Linear Charge Density Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Surface Charge Density Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Volume Charge Density Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Current Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Linear Current Density Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Surface Current Density Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Electric Field Strength Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Electric Potential Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Electric Resistance Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Electric Resistivity Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Electric Conductance Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Electric Conductivity Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Electrostatic Capacitance</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Inductance Converter</a>
+                    </div>
+
+                    <h4 class="text-lg font-semibold mb-4 text-foreground">Magnetism Converters</h4>
+                    <div class="space-y-2 mb-6">
+                        <a href="#" class="converter-link block text-primary hover:underline">Magnetomotive Force Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Magnetic Field Strength Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Magnetic Flux Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Magnetic Flux Density Converter</a>
+                    </div>
+
+                    <h4 class="text-lg font-semibold mb-4 text-foreground">Radiology Converters</h4>
+                    <div class="space-y-2 mb-6">
+                        <a href="#" class="converter-link block text-primary hover:underline">Radiation Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Radiation-Activity Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Radiation-Exposure Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Radiation-Absorbed Dose Converter</a>
+                    </div>
+
+                    <h4 class="text-lg font-semibold mb-4 text-foreground">Other Converters</h4>
+                    <div class="space-y-2">
+                        <a href="#" class="converter-link block text-primary hover:underline">Prefixes Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Data Transfer Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Sound Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Typography Converter</a>
+                        <a href="#" class="converter-link block text-primary hover:underline">Volume - Lumber Converter</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Educational Content -->
+        <section class="bg-muted p-6 rounded-lg">
+            <p class="text-muted-foreground leading-relaxed">
+                A unit is a measurement of a quantity that is defined or adopted by tradition or law. Other quantities can be expressed as a multiple of the unit.
+            </p>
+            <p class="text-muted-foreground leading-relaxed mt-4">
+                In human history, various unit systems were developed and used in different regions and cultures. Currently, the global standard of measurement is the International System of Units (SI), which is a modern form of the metric system. Although SI is intended for global use, it has not been fully adopted, and some other systems of measurement are still used in parts of the world.
+            </p>
+            <p class="text-muted-foreground leading-relaxed mt-4">
+                The intent of this site is to provide a convenient means to convert between the various units of measurement within different systems, as well as to provide a basic understanding of the systems currently in use, and how they interact.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        // Conversion factors to meters (base unit for length)
+        const lengthFactors = {
+            meter: 1,
+            kilometer: 1000,
+            centimeter: 0.01,
+            millimeter: 0.001,
+            micrometer: 0.000001,
+            nanometer: 0.000000001,
+            mile: 1609.344,
+            yard: 0.9144,
+            foot: 0.3048,
+            inch: 0.0254,
+            lightyear: 9.461e15
+        };
+
+        const temperatureFactors = {
+            celsius: { toKelvin: (c) => c + 273.15, fromKelvin: (k) => k - 273.15 },
+            fahrenheit: { toKelvin: (f) => (f - 32) * 5/9 + 273.15, fromKelvin: (k) => (k - 273.15) * 9/5 + 32 },
+            kelvin: { toKelvin: (k) => k, fromKelvin: (k) => k }
+        };
+
+        const areaFactors = {
+            'square-meter': 1,
+            'square-kilometer': 1000000,
+            'square-centimeter': 0.0001,
+            'square-foot': 0.092903,
+            'square-inch': 0.00064516,
+            'acre': 4046.86,
+            'hectare': 10000
+        };
+
+        const volumeFactors = {
+            liter: 1,
+            milliliter: 0.001,
+            gallon: 3.78541,
+            quart: 0.946353,
+            pint: 0.473176,
+            cup: 0.236588,
+            'fluid-ounce': 0.0295735,
+            'cubic-meter': 1000,
+            'cubic-foot': 28.3168,
+            'cubic-inch': 0.0163871
+        };
+
+        const weightFactors = {
+            kilogram: 1,
+            gram: 0.001,
+            pound: 0.453592,
+            ounce: 0.0283495,
+            ton: 1000,
+            'metric-ton': 1000,
+            stone: 6.35029
+        };
+
+        const timeFactors = {
+            second: 1,
+            minute: 60,
+            hour: 3600,
+            day: 86400,
+            week: 604800,
+            month: 2629746,
+            year: 31556952
+        };
+
+        let currentConverterType = 'length';
+
+        function setConverterType(type) {
+            currentConverterType = type;
+            updateConverterInterface(type);
+            
+            // Update button styles
+            document.querySelectorAll('button').forEach(btn => {
+                if (btn.onclick && btn.onclick.toString().includes(`'${type}'`)) {
+                    btn.className = 'px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors';
+                } else if (btn.onclick && btn.onclick.toString().includes('setConverterType')) {
+                    btn.className = 'px-4 py-2 bg-secondary text-secondary-foreground rounded hover:bg-secondary/80 transition-colors';
+                }
+            });
+        }
+
+        function updateConverterInterface(type) {
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+            
+            // Clear existing options
+            fromUnit.innerHTML = '';
+            toUnit.innerHTML = '';
+            
+            let units = [];
+            
+            switch(type) {
+                case 'length':
+                    units = [
+                        { value: 'meter', text: 'Meter' },
+                        { value: 'kilometer', text: 'Kilometer' },
+                        { value: 'centimeter', text: 'Centimeter' },
+                        { value: 'millimeter', text: 'Millimeter' },
+                        { value: 'micrometer', text: 'Micrometer' },
+                        { value: 'nanometer', text: 'Nanometer' },
+                        { value: 'mile', text: 'Mile' },
+                        { value: 'yard', text: 'Yard' },
+                        { value: 'foot', text: 'Foot' },
+                        { value: 'inch', text: 'Inch' },
+                        { value: 'lightyear', text: 'Light Year' }
+                    ];
+                    break;
+                case 'temperature':
+                    units = [
+                        { value: 'celsius', text: 'Celsius' },
+                        { value: 'fahrenheit', text: 'Fahrenheit' },
+                        { value: 'kelvin', text: 'Kelvin' }
+                    ];
+                    break;
+                case 'area':
+                    units = [
+                        { value: 'square-meter', text: 'Square Meter' },
+                        { value: 'square-kilometer', text: 'Square Kilometer' },
+                        { value: 'square-centimeter', text: 'Square Centimeter' },
+                        { value: 'square-foot', text: 'Square Foot' },
+                        { value: 'square-inch', text: 'Square Inch' },
+                        { value: 'acre', text: 'Acre' },
+                        { value: 'hectare', text: 'Hectare' }
+                    ];
+                    break;
+                case 'volume':
+                    units = [
+                        { value: 'liter', text: 'Liter' },
+                        { value: 'milliliter', text: 'Milliliter' },
+                        { value: 'gallon', text: 'Gallon' },
+                        { value: 'quart', text: 'Quart' },
+                        { value: 'pint', text: 'Pint' },
+                        { value: 'cup', text: 'Cup' },
+                        { value: 'fluid-ounce', text: 'Fluid Ounce' },
+                        { value: 'cubic-meter', text: 'Cubic Meter' },
+                        { value: 'cubic-foot', text: 'Cubic Foot' },
+                        { value: 'cubic-inch', text: 'Cubic Inch' }
+                    ];
+                    break;
+                case 'weight':
+                    units = [
+                        { value: 'kilogram', text: 'Kilogram' },
+                        { value: 'gram', text: 'Gram' },
+                        { value: 'pound', text: 'Pound' },
+                        { value: 'ounce', text: 'Ounce' },
+                        { value: 'ton', text: 'Ton' },
+                        { value: 'metric-ton', text: 'Metric Ton' },
+                        { value: 'stone', text: 'Stone' }
+                    ];
+                    break;
+                case 'time':
+                    units = [
+                        { value: 'second', text: 'Second' },
+                        { value: 'minute', text: 'Minute' },
+                        { value: 'hour', text: 'Hour' },
+                        { value: 'day', text: 'Day' },
+                        { value: 'week', text: 'Week' },
+                        { value: 'month', text: 'Month' },
+                        { value: 'year', text: 'Year' }
+                    ];
+                    break;
+            }
+            
+            units.forEach(unit => {
+                const option1 = new Option(unit.text, unit.value);
+                const option2 = new Option(unit.text, unit.value);
+                fromUnit.add(option1);
+                toUnit.add(option2);
+            });
+            
+            if (units.length > 1) {
+                toUnit.selectedIndex = 1;
+            }
+            
+            convert();
+        }
+
+        function convert() {
+            const fromValue = parseFloat(document.getElementById('fromValue').value) || 0;
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            const toValueElement = document.getElementById('toValue');
+            
+            let result = 0;
+            
+            try {
+                switch(currentConverterType) {
+                    case 'length':
+                        if (lengthFactors[fromUnit] && lengthFactors[toUnit]) {
+                            result = fromValue * lengthFactors[fromUnit] / lengthFactors[toUnit];
+                        }
+                        break;
+                    case 'temperature':
+                        if (temperatureFactors[fromUnit] && temperatureFactors[toUnit]) {
+                            const kelvin = temperatureFactors[fromUnit].toKelvin(fromValue);
+                            result = temperatureFactors[toUnit].fromKelvin(kelvin);
+                        }
+                        break;
+                    case 'area':
+                        if (areaFactors[fromUnit] && areaFactors[toUnit]) {
+                            result = fromValue * areaFactors[fromUnit] / areaFactors[toUnit];
+                        }
+                        break;
+                    case 'volume':
+                        if (volumeFactors[fromUnit] && volumeFactors[toUnit]) {
+                            result = fromValue * volumeFactors[fromUnit] / volumeFactors[toUnit];
+                        }
+                        break;
+                    case 'weight':
+                        if (weightFactors[fromUnit] && weightFactors[toUnit]) {
+                            result = fromValue * weightFactors[fromUnit] / weightFactors[toUnit];
+                        }
+                        break;
+                    case 'time':
+                        if (timeFactors[fromUnit] && timeFactors[toUnit]) {
+                            result = fromValue * timeFactors[fromUnit] / timeFactors[toUnit];
+                        }
+                        break;
+                }
+                
+                // Format result appropriately
+                if (result < 0.01 && result > 0) {
+                    toValueElement.value = result.toExponential(6);
+                } else if (result > 1000000) {
+                    toValueElement.value = result.toExponential(6);
+                } else {
+                    toValueElement.value = parseFloat(result.toFixed(8)).toString();
+                }
+            } catch (error) {
+                toValueElement.value = 'Error';
+            }
+        }
+
+        function swapUnits() {
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+            const fromValue = document.getElementById('fromValue');
+            const toValue = document.getElementById('toValue');
+            
+            // Swap selections
+            const tempIndex = fromUnit.selectedIndex;
+            fromUnit.selectedIndex = toUnit.selectedIndex;
+            toUnit.selectedIndex = tempIndex;
+            
+            // Swap values
+            const tempValue = fromValue.value;
+            fromValue.value = toValue.value;
+            toValue.value = tempValue;
+            
+            convert();
+        }
+
+        // Event listeners
+        document.getElementById('fromValue').addEventListener('input', convert);
+        document.getElementById('fromUnit').addEventListener('change', convert);
+        document.getElementById('toUnit').addEventListener('change', convert);
+
+        // Initialize with length conversion
+        setConverterType('length');
+
+        // TODO: Implement search functionality for finding specific converters
+        // TODO: Add more conversion categories and formulas
+        // TODO: Implement currency conversion with live exchange rates
+        // TODO: Add unit conversion history and favorites
+        // TODO: Implement detailed converter pages for each category
+    </script>
+</body>
+</html>
